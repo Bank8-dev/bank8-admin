@@ -179,6 +179,33 @@ class _Sidebar extends StatelessWidget {
       _NavItem('Alerts', Icons.notifications_active, '/compliance/alerts'),
       _NavItem('Cases', Icons.folder_shared, '/compliance/cases'),
     ]),
+    _NavItem('Accounting', Icons.menu_book, '/accounting', children: [
+      _NavItem('Chart of Accounts', Icons.account_tree, '/accounting/coa'),
+      _NavItem('Mapping', Icons.shuffle, '/accounting/mapping'),
+      _NavItem('Journal', Icons.book, '/accounting/journal'),
+      _NavItem('Trial Balance', Icons.balance, '/accounting/trial-balance'),
+      _NavItem('Statements', Icons.description, '/accounting/statements'),
+      _NavItem('Periods', Icons.event_available, '/accounting/periods'),
+      _NavItem('FX Rates', Icons.currency_exchange, '/accounting/fx'),
+      _NavItem('Revaluation', Icons.autorenew, '/accounting/revaluation'),
+    ]),
+    _NavItem('Lending', Icons.request_quote, '/lending', children: [
+      _NavItem('Products', Icons.inventory_2, '/lending/products'),
+      _NavItem('Templates', Icons.copy, '/lending/templates'),
+      _NavItem('Applications', Icons.assignment, '/lending/applications'),
+      _NavItem('Loans', Icons.account_balance, '/lending/loans'),
+      _NavItem('Collections', Icons.warning_amber, '/lending/collections'),
+      _NavItem('Collateral', Icons.lock, '/lending/collateral'),
+      _NavItem('Configuration', Icons.settings, '/lending/config'),
+    ]),
+    _NavItem('Branch', Icons.store, '/branch', children: [
+      _NavItem('Offices', Icons.business, '/branch/offices'),
+      _NavItem('Staff', Icons.badge, '/branch/staff'),
+      _NavItem('Tellers', Icons.point_of_sale, '/branch/tellers'),
+      _NavItem('Cashier Sessions', Icons.timer, '/branch/sessions'),
+      _NavItem('Vault', Icons.savings, '/branch/vault'),
+      _NavItem('Denominations', Icons.payments, '/branch/denominations'),
+    ]),
     _NavItem('Settings', Icons.settings, '/settings'),
   ];
 
@@ -302,7 +329,17 @@ class _PageContent extends StatelessWidget {
     if (route == '/settings') return const SettingsPage();
 
     // Bank8 service routes - render via RFW.
-    for (final service in ['ledger', 'payments', 'openfin8-ca', 'reporting', 'risk', 'compliance']) {
+    for (final service in [
+      'ledger',
+      'payments',
+      'openfin8-ca',
+      'reporting',
+      'risk',
+      'compliance',
+      'accounting',
+      'lending',
+      'branch',
+    ]) {
       final prefix = '/$service';
       if (route == prefix) {
         return Bank8RfwPage(service: service, page: 'overview', onNavigate: onNavigate);

@@ -26,6 +26,12 @@ class AdminServices {
   final BffApiClient reporting;
   final BffApiClient risk;
   final BffApiClient compliance;
+  /// Book of account: GL, mapping, journal, trial balance, periods, FX.
+  final BffApiClient accounting;
+  /// Lending: products, applications, loans, collections.
+  final BffApiClient lending;
+  /// Branch: offices, tellers, cashier sessions, vault.
+  final BffApiClient branch;
   final BffApiClient db;
   final BffApiClient storage;
   final BffApiClient post;
@@ -37,6 +43,9 @@ class AdminServices {
     required this.reporting,
     required this.risk,
     required this.compliance,
+    required this.accounting,
+    required this.lending,
+    required this.branch,
     required this.db,
     required this.storage,
     required this.post,
@@ -56,6 +65,9 @@ class AdminServices {
       reporting: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-reporting', csrfToken: csrfToken, correlationId: correlationId),
       risk: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-risk', csrfToken: csrfToken, correlationId: correlationId),
       compliance: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-compliance', csrfToken: csrfToken, correlationId: correlationId),
+      accounting: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-accounting', csrfToken: csrfToken, correlationId: correlationId),
+      lending: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-lending', csrfToken: csrfToken, correlationId: correlationId),
+      branch: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-branch', csrfToken: csrfToken, correlationId: correlationId),
       db: BffApiClient(bffBaseUrl: base, serviceName: 'db', csrfToken: csrfToken, correlationId: correlationId),
       storage: BffApiClient(bffBaseUrl: base, serviceName: 'storage', csrfToken: csrfToken, correlationId: correlationId),
       post: BffApiClient(bffBaseUrl: base, serviceName: 'post', csrfToken: csrfToken, correlationId: correlationId),
