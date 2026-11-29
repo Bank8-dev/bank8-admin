@@ -81,6 +81,15 @@ class Bank8SduiPage extends StatelessWidget {
         return services.risk;
       case 'compliance':
         return services.compliance;
+      // The three capability-expansion services. Their pages are served by
+      // the service itself (`/v1/admin/ui/{page}`) exactly like the others;
+      // without these cases the sidebar routes rendered "Unknown service".
+      case 'accounting':
+        return services.accounting;
+      case 'lending':
+        return services.lending;
+      case 'branch':
+        return services.branch;
       case 'ai':
         return services.ai;
       default:
