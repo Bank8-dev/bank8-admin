@@ -81,6 +81,8 @@ class Bank8RfwPage extends StatelessWidget {
         return services.risk;
       case 'compliance':
         return services.compliance;
+      case 'ai':
+        return services.ai;
       default:
         return null;
     }

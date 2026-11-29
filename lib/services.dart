@@ -32,6 +32,9 @@ class AdminServices {
   final BffApiClient lending;
   /// Branch: offices, tellers, cashier sessions, vault.
   final BffApiClient branch;
+  /// Agent plane: conversations, tools, agents, and the human-oversight
+  /// approval queue an irreversible tool call parks in.
+  final BffApiClient ai;
   final BffApiClient db;
   final BffApiClient storage;
   final BffApiClient post;
@@ -46,6 +49,7 @@ class AdminServices {
     required this.accounting,
     required this.lending,
     required this.branch,
+    required this.ai,
     required this.db,
     required this.storage,
     required this.post,
@@ -68,6 +72,8 @@ class AdminServices {
       accounting: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-accounting', csrfToken: csrfToken, correlationId: correlationId),
       lending: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-lending', csrfToken: csrfToken, correlationId: correlationId),
       branch: BffApiClient(bffBaseUrl: base, serviceName: 'bank8-branch', csrfToken: csrfToken, correlationId: correlationId),
+      // Platform service - the proxy resolves the bare subdomain.
+      ai: BffApiClient(bffBaseUrl: base, serviceName: 'ai', csrfToken: csrfToken, correlationId: correlationId),
       db: BffApiClient(bffBaseUrl: base, serviceName: 'db', csrfToken: csrfToken, correlationId: correlationId),
       storage: BffApiClient(bffBaseUrl: base, serviceName: 'storage', csrfToken: csrfToken, correlationId: correlationId),
       post: BffApiClient(bffBaseUrl: base, serviceName: 'post', csrfToken: csrfToken, correlationId: correlationId),

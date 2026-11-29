@@ -206,6 +206,18 @@ class _Sidebar extends StatelessWidget {
       _NavItem('Vault', Icons.savings, '/branch/vault'),
       _NavItem('Denominations', Icons.payments, '/branch/denominations'),
     ]),
+    // Agent plane. Approvals sits first because an approval is a BLOCKED
+    // run, not a report - it is the only queue here with a customer
+    // waiting on the other end.
+    _NavItem('AI', Icons.smart_toy, '/ai', children: [
+      _NavItem('Approvals', Icons.fact_check, '/ai/approvals'),
+      _NavItem('Prompts', Icons.article, '/ai/prompts'),
+      _NavItem('Providers', Icons.hub, '/ai/providers'),
+      _NavItem('Traces', Icons.timeline, '/ai/traces'),
+      _NavItem('Budgets', Icons.account_balance_wallet, '/ai/budgets'),
+      _NavItem('Evaluations', Icons.science, '/ai/evaluations'),
+      _NavItem('DLQ', Icons.error_outline, '/ai/dlq'),
+    ]),
     _NavItem('Settings', Icons.settings, '/settings'),
   ];
 
@@ -339,6 +351,9 @@ class _PageContent extends StatelessWidget {
       'accounting',
       'lending',
       'branch',
+      // Platform agent plane: the service owns its pages, this console is a
+      // rendering host (no bank8-specific knowledge baked in).
+      'ai',
     ]) {
       final prefix = '/$service';
       if (route == prefix) {
