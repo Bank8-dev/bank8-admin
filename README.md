@@ -17,12 +17,12 @@ exposes the Bank8:Ledger, Bank8:Payments, and OpenFin8 admin surfaces
 payment instructions/rules/cards/files/decisions/mandates and more, FDX
 provider/recipients/consents) plus sentin8 service-enablement settings and a
 service-health overview. Admin surfaces are consumed in two styles: the
-services' own RFW-rendered admin pages and a set of hand-written Flutter
+services' own SDUI-rendered admin pages and a set of hand-written Flutter
 pages over the same admin APIs.
 
 ## 2. Motivation
 
-Every Bank8 service already publishes an admin UI over the platform's RFW
+Every Bank8 service already publishes an admin UI over the platform's SDUI
 contract (`GET /v1/admin/ui/{page}` + `POST /v1/admin/{resource}` data
 callbacks), so a vertical admin console must be a **pure rendering host**
 with zero duplicated backend knowledge: it renders whatever the services
@@ -40,7 +40,7 @@ graph TD
     C --> S[AdminServices - six BFF ApiClients]
 
     subgraph SGlu75s1["Via Sentin8:BFF - staff session cookie, tokens server-side"]
-        S --> RFW["GET /v1/admin/ui/{page} - RFW definitions"]
+        S --> SDUI["GET /v1/admin/ui/{page} - SDUI definitions"]
         S --> LED[bank8-ledger admin data APIs]
         S --> PAY[bank8-payments admin data APIs]
         S --> F[OpenFin8 admin data APIs]
@@ -60,14 +60,14 @@ Components:
   (runtime context + auth + services).
 - **`AdminServices`** (`services.dart`) - six BFF proxy clients: `ledger`,
   `payments`, `fdx`, `db`, `storage`, `post`.
-- **RFW host** (`rfw/rfw_page.dart`) - thin wrapper over the SDK's shared
-  `Sentin8RfwPage`: fetches `GET /proxy/{service}/v1/admin/ui/{page}`, parses
-  the RFW definition, renders it, and submits forms back through the BFF
+- **SDUI host** (`sdui/sdui_page.dart`) - thin wrapper over the SDK's shared
+  `Sentin8SduiPage`: fetches `GET /proxy/{service}/v1/admin/ui/{page}`, parses
+  the SDUI definition, renders it, and submits forms back through the BFF
   (`POST /proxy/{service}/v1/admin/{resource}` aliases); supports `extraProps`
-  parameterized pages (skipping the RFW definition cache).
+  parameterized pages (skipping the SDUI definition cache).
 - **Shell** (`admin_shell.dart`) - hash routing with an expandable sidebar
   tree; dispatches overview/settings pages and routes `/ledger/…`,
-  `/payments/…`, `/fdx/…` to the RFW/host-written section pages.
+  `/payments/…`, `/fdx/…` to the SDUI/host-written section pages.
 - **Hand-written section pages** - ledger/payments/fdx section pages over the
   same admin data APIs (list + form patterns).
 
@@ -76,9 +76,9 @@ Components:
 - **`AdminContext` singleton**: one console instance per browser session;
   the singleton makes the shell's sidebar/state dispatch trivial and matches
   the single-window staff console reality.
-- **`Bank8RfwPage`**: the service→RFW bridge - maps a logical service name to
+- **`Bank8SduiPage`**: the service→SDUI bridge - maps a logical service name to
   the right BFF client and delegates definition fetch/render/submit to the
-  SDK renderer; the app owns no RFW schema itself.
+  SDK renderer; the app owns no SDUI schema itself.
 - **Section dispatch pattern** (`LedgerSectionPage` / `PaymentsSectionPage` /
   `FdxSectionPage`): one overview page with navigation chips plus a section
   switch, so adding an admin section = a route case + a section page, never a
@@ -90,16 +90,16 @@ Components:
 
 ## 5. Rationale, Trade-offs, and Alternatives
 
-- **RFW-first with hand-written fallbacks.** Services own their admin UX as
-  RFW definitions (platform `architecture-principles` §4.15); the console
+- **SDUI-first with hand-written fallbacks.** Services own their admin UX as
+  SDUI definitions (platform `architecture-principles` §4.15); the console
   renders them unchanged, so backend capability and admin UX stay in lockstep
   and the console carries zero per-service page knowledge. A set of
-  hand-written section pages exists where the RFW contract has not absorbed a
+  hand-written section pages exists where the SDUI contract has not absorbed a
   workflow yet; they call the same admin data APIs. Rejected: a fully
   hand-written console (duplicates every service's admin UX and drifts) and a
-  fully-RFW console (no home for platform-level glue pages like health and
+  fully-SDUI console (no home for platform-level glue pages like health and
   enablement).
-- **POST-only mutation contract.** The RFW renderer supports POST; update and
+- **POST-only mutation contract.** The SDUI renderer supports POST; update and
   delete surface as POST alias routes on the services - the console follows
   that contract rather than inventing its own.
 - **Singleton context over inherited-only.** An ops console is one window,
@@ -121,8 +121,8 @@ Components:
   `/payments/{instructions,rules,cards,files,integrations,decisions,mandates,templates,calendars,dashboards}`,
   `FdxSectionPage` for `/fdx/{provider,recipients,consents}` (+ csdf/settings
   placeholders), and a fall-through of any `/ledger|payments|fdx/…` route to
-  the RFW page.
-- **RFW fetch/cache**: definitions are cached by the SDK renderer;
+  the SDUI page.
+- **SDUI fetch/cache**: definitions are cached by the SDK renderer;
   parameterized pages (`extraProps`, e.g. `?type=current_account`)
   intentionally bypass the cache.
 - **Invariants:**
@@ -141,7 +141,7 @@ Components:
 
 - The fill-the-gap sections (`reconcile`, `csdf`, dashboards) are
   placeholder routes today; they land as their services publish the matching
-  RFW definitions or admin APIs.
+  SDUI definitions or admin APIs.
 - Cross-service workflow views (multi-step operations spanning ledger +
   payments) may deserve a dedicated console surface once the underlying
   services emit correlated audit/flow state.

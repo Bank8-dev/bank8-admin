@@ -10,7 +10,7 @@
   and FDX administration, plus sentin8 service enablement and health -
   authored once, rendered from the services' own admin UI definitions.
 - Eliminate admin-code drift: when a service gains a capability, its admin
-  surface appears in the console through the RFW contract without console
+  surface appears in the console through the SDUI contract without console
   releases.
 
 ## 2. Business Scope (What the Service Provides)
@@ -19,10 +19,10 @@
 |---|---|
 | Service health overview (ledger / payments / fdx) | each service `/v1/health` |
 | Sentin8 service enablement per environment (view + toggle) | Sentin8:Sys |
-| Ledger administration: products (create), accounts, postings, schedules, DLQ, balances, customers, audit | Bank8:Ledger admin APIs + RFW |
-| Payments administration: instructions, rules, cards, files, integrations, manual decisions, mandates, templates, calendars, dashboards | Bank8:Payments admin APIs + RFW |
-| Open-banking administration: provider profile, recipients, consents | OpenFin8 admin APIs + RFW |
-| RFW-rendered service admin pages (fetch, render, submit) | platform RFW contract via BFF |
+| Ledger administration: products (create), accounts, postings, schedules, DLQ, balances, customers, audit | Bank8:Ledger admin APIs + SDUI |
+| Payments administration: instructions, rules, cards, files, integrations, manual decisions, mandates, templates, calendars, dashboards | Bank8:Payments admin APIs + SDUI |
+| Open-banking administration: provider profile, recipients, consents | OpenFin8 admin APIs + SDUI |
+| SDUI-rendered service admin pages (fetch, render, submit) | platform SDUI contract via BFF |
 
 **What Admin does NOT own (business boundary):**
 
@@ -45,7 +45,7 @@
 | Ledger ops | DLQ handling | Staff land and replay failed messages deliberately; replay is explicit, never automatic. |
 | Payments admin | Operations control | Staff review and manage instructions, rules, cards, files, mandates, templates, calendars, and manual decisions through the payments service's own gates. |
 | FDX admin | Open-banking oversight | Staff manage the provider profile, review registered recipients, and monitor consents. |
-| Rendering | RFW host | Admin pages defined by the services render unchanged in the console; mutations follow the POST alias data contract. |
+| Rendering | SDUI host | Admin pages defined by the services render unchanged in the console; mutations follow the POST alias data contract. |
 
 ## 4. Business Events (Outbound)
 
@@ -67,7 +67,7 @@ refresh on page entry.
    audited.
 2. The console carries no backend business knowledge - it renders service
    definitions and calls service admin APIs.
-3. New admin surfaces ship with their service (RFW definition + scopes), not
+3. New admin surfaces ship with their service (SDUI definition + scopes), not
    with console releases.
 4. DLQ replay and manual decisions are deliberate staff actions.
 5. Service enablement is an explicit per-environment act, validated and
@@ -81,17 +81,17 @@ refresh on page entry.
 |---|---|
 | Bank operations staff | Day-to-day administration: monitors health, manages ledger/payment products and records, handles DLQ and decisions. |
 | Tenant administrator | Enables vertical services, oversees provider/recipients/consents, reads audit. |
-| Platform / vertical product owner | Ships new admin surfaces by publishing RFW definitions + admin scopes - no console release needed. |
+| Platform / vertical product owner | Ships new admin surfaces by publishing SDUI definitions + admin scopes - no console release needed. |
 
 ## 7. KPIs / Success Criteria
 
 - **Reliability:** per-service isolation - one service's outage degrades only
   its own console sections.
-- **Latency:** admin lists and RFW pages render promptly (single proxy hop;
+- **Latency:** admin lists and SDUI pages render promptly (single proxy hop;
   definition caching except for parameterized pages).
 - **Security:** 100% of console mutations admin-scoped and audited upstream;
   zero staff authorization logic in the client.
-- **Maintainability:** zero per-service page code for RFW-rendered sections -
+- **Maintainability:** zero per-service page code for SDUI-rendered sections -
   services ship capabilities without console changes.
 - **Coverage:** every ledger/payments/fdx admin capability reachable from one
   console URL.
@@ -102,9 +102,9 @@ refresh on page entry.
 |---|---|
 | Sentin8:Auth | Staff sign-in |
 | Sentin8:BFF | Staff session, token attach, scope gating, proxy |
-| Bank8:Ledger | Ledger admin data + RFW definitions + health |
-| Bank8:Payments | Payments admin data + RFW definitions + health |
-| OpenFin8 | Open-banking admin data + RFW definitions + health |
+| Bank8:Ledger | Ledger admin data + SDUI definitions + health |
+| Bank8:Payments | Payments admin data + SDUI definitions + health |
+| OpenFin8 | Open-banking admin data + SDUI definitions + health |
 | Sentin8:Sys | Service enablement per environment |
 | Sentin8:App | Instance provisioning, runtime context, listing |
 | Sentin8:TLS | Hostname → instance resolution, TLS termination |
@@ -117,18 +117,18 @@ refresh on page entry.
    change takes effect through Sentin8:Sys (audited).
 3. Staff can create ledger products and administer the listed ledger,
    payments, and FDX surfaces without leaving the console.
-4. Services' RFW admin pages render and submit correctly through the console.
+4. Services' SDUI admin pages render and submit correctly through the console.
 5. Every console mutation is admin-scoped and audited upstream; a scope gap
    yields a rendered permission error, never a bypass.
 6. E2E: the staff console journey (sign-in → product creation) runs through
    the browser like a real staff member.
-7. A new service admin capability (RFW definition + scope) is usable in the
+7. A new service admin capability (SDUI definition + scope) is usable in the
    console without a console code change.
 
 ## 10. Open Business Questions
 
 - When do the placeholder sections (reconcile, csdf, dashboards) land as
-  full capabilities - via RFW definitions or dedicated admin APIs?
+  full capabilities - via SDUI definitions or dedicated admin APIs?
 - Should cross-service workflows (operations spanning ledger + payments)
   get a purpose-built console view once correlated state is available?
 

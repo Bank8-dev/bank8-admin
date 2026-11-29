@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright Contributors to the Bank8:Admin
 // SPDX-License-Identifier: Apache-2.0
 
-// Bank8:Admin RFW page - thin wrapper around the shared Sentin8RfwPage.
+// Bank8:Admin SDUI page - thin wrapper around the shared Sentin8SduiPage.
 //
-// Delegates to sentin8's Sentin8RfwPage which handles fetching, rendering,
+// Delegates to sentin8's Sentin8SduiPage which handles fetching, rendering,
 // and form submission for remote admin UI pages. The only app-specific
 // logic is resolving the BFF client for the service and hash-based
 // navigation.
@@ -16,14 +16,14 @@ import 'package:sentin8/sentin8.dart';
 import '../app_context.dart';
 import '../services.dart';
 
-/// Bank8:Admin RFW page - renders a remote admin UI page for a bank8 service.
-class Bank8RfwPage extends StatelessWidget {
+/// Bank8:Admin SDUI page - renders a remote admin UI page for a bank8 service.
+class Bank8SduiPage extends StatelessWidget {
   final String service;
   final String page;
   final void Function(String route) onNavigate;
   final Map<String, dynamic>? extraProps;
 
-  const Bank8RfwPage({
+  const Bank8SduiPage({
     super.key,
     required this.service,
     required this.page,
@@ -35,18 +35,18 @@ class Bank8RfwPage extends StatelessWidget {
   Widget build(BuildContext context) {
     try {
       final ctx = AdminContextProvider.of(context);
-      debugPrint('[Bank8RfwPage] build: service=$service, page=$page, ctx=${ctx != null}, services=${ctx?.services != null}');
+      debugPrint('[Bank8SduiPage] build: service=$service, page=$page, ctx=${ctx != null}, services=${ctx?.services != null}');
       if (ctx == null || ctx.services == null) {
         return const Center(child: Text('Not initialized'));
       }
 
       final bffClient = _getBffClient(ctx.services!);
-      debugPrint('[Bank8RfwPage] bffClient=${bffClient != null}');
+      debugPrint('[Bank8SduiPage] bffClient=${bffClient != null}');
       if (bffClient == null) {
         return Center(child: Text('Unknown service: $service'));
       }
 
-      return Sentin8RfwPage(
+      return Sentin8SduiPage(
         key: ValueKey('$service/$page/${extraProps?['type'] ?? ''}'),
         service: service,
         page: page,

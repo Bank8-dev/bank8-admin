@@ -13,7 +13,7 @@ import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 import '../theme.dart';
 import '../app_context.dart';
-import '../rfw/rfw_page.dart';
+import '../sdui/sdui_page.dart';
 import 'overview_page.dart';
 import 'settings_page.dart';
 
@@ -340,7 +340,7 @@ class _PageContent extends StatelessWidget {
     // Settings route - keep the hand-written settings page.
     if (route == '/settings') return const SettingsPage();
 
-    // Bank8 service routes - render via RFW.
+    // Bank8 service routes - render via SDUI.
     for (final service in [
       'ledger',
       'payments',
@@ -357,12 +357,12 @@ class _PageContent extends StatelessWidget {
     ]) {
       final prefix = '/$service';
       if (route == prefix) {
-        return Bank8RfwPage(service: service, page: 'overview', onNavigate: onNavigate);
+        return Bank8SduiPage(service: service, page: 'overview', onNavigate: onNavigate);
       }
       if (route.startsWith('$prefix/')) {
         final fullPage = route.replaceFirst('$prefix/', '');
         // Parse query params (e.g. "products/new?type=current_account")
-        // and pass them as extraProps to the RFW page.
+        // and pass them as extraProps to the SDUI page.
         Map<String, dynamic>? extraProps;
         String page = fullPage;
         if (fullPage.contains('?')) {
@@ -373,7 +373,7 @@ class _PageContent extends StatelessWidget {
             extraProps[entry.key] = entry.value;
           }
         }
-        return Bank8RfwPage(service: service, page: page, onNavigate: onNavigate, extraProps: extraProps);
+        return Bank8SduiPage(service: service, page: page, onNavigate: onNavigate, extraProps: extraProps);
       }
     }
 
