@@ -56,6 +56,13 @@ class AdminContext extends ChangeNotifier {
   AdminServices? _services;
   AdminServices? get services => _services;
 
+  /// The data-driven service registry (ABC-6): the enrolled-services
+  /// listing from the platform, fetched after sign-in. The sidebar and
+  /// the SDUI routing derive from it; the compiled lists are the
+  /// fallback when the platform listing is unreachable.
+  ServiceRegistry? _registry;
+  ServiceRegistry? get registry => _registry;
+
   void _onAuthChanged() {
     _updateServices();
     notifyListeners();
@@ -67,6 +74,18 @@ class AdminContext extends ChangeNotifier {
       csrfToken: auth.csrfToken,
       correlationId: correlationId,
     );
+    _registry = ServiceRegistry(
+      bffBaseUrl: runtimeContext.bffBaseUrl,
+      csrfToken: auth.csrfToken,
+      correlationId: correlationId,
+      orgId: runtimeContext.organizationId,
+      envId: runtimeContext.environmentId,
+    );
+    // Fire-and-forget: the shell falls back to the compiled lists until
+    // the listing lands, and re-renders through the notifier on completion.
+    _registry!.load().then((_) {
+      if (_registry?.loaded == true) notifyListeners();
+    });
   }
 
   @override

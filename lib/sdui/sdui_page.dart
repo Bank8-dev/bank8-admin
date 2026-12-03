@@ -68,6 +68,14 @@ class Bank8SduiPage extends StatelessWidget {
   }
 
   BffApiClient? _getBffClient(AdminServices services) {
+    // Registry-first (ABC-6): when the platform's enrolled-services
+    // listing is loaded, any registered service resolves through it - a
+    // composed vertical's pages render with no app change. The service
+    // here is the subdomain key (`bank8-ledger`, `ai`).
+    final registered = AdminContext.instance?.registry?.clientFor(service);
+    if (registered != null) return registered;
+    // Compiled fallback: the platform extras and the open-banking alias,
+    // for when the listing is unreachable.
     switch (service) {
       case 'ledger':
         return services.ledger;

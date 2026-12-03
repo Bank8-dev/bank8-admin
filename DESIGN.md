@@ -37,18 +37,32 @@ graph TD
 graph TD
     subgraph SGxagl7s["Admin process (Flutter web)"]
         MAIN[main.dart - bootstrap + dark theme] --> CTX[AdminContext singleton]
-        CTX --> SVC[AdminServices six BffApiClients]
+        CTX --> SVC[AdminServices - typed BffApiClients]
+        CTX --> REG[ServiceRegistry - enrolled-services listing from sys]
         CTX --> AUTH[AuthProvider - staff session]
-        SHELL[admin_shell - hash router + expandable sidebar] --> OV[OverviewPage - health cards]
+        REG --> |GET /proxy/sys/v1/verticals/services| SYS[Sentin8:Sys registry]
+        SHELL[admin_shell - hash router + expandable sidebar] --> |sidebar + routing from registry, compiled fallback| REG
+        SHELL --> OV[OverviewPage - health cards]
         SHELL --> SET[SettingsPage - sentin8 service enablement]
-        SHELL --> SECT[Ledger / Payments / Fdx section pages]
+        SHELL --> SECT[Ledger / Payments / Open Banking section pages]
         SHELL --> SDUIDISPATCH[SDUI fall-through for service admin routes]
         SDUIDISPATCH --> SDUI[Bank8SduiPage → Sentin8SduiPage SDK renderer]
         SECT --> SVC
         OV --> SVC
         SET --> SVC
+        SDUI --> |client-first lookup| REG
     end
 ```
+
+**The service registry is data, not code** (the composition rule for
+verticals): after sign-in the context fetches the platform's
+enrolled-services listing and the sidebar, the service clients and the
+SDUI routing all derive from it. A composed vertical's console pages
+render from its registration with zero app code - the compiled lists
+are the fallback when the listing is unreachable (offline dev, a
+signed-out session), not the source of truth. The open-banking group
+keeps its hand-written pages (a curated provider/recipients/consents
+surface, not SDUI).
 
 Request lifecycle (SDUI-rendered admin page):
 

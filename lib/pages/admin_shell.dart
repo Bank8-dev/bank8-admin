@@ -13,9 +13,11 @@ import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 import '../theme.dart';
 import '../app_context.dart';
+import '../services.dart';
 import '../sdui/sdui_page.dart';
 import 'overview_page.dart';
 import 'settings_page.dart';
+import 'open_banking/open_banking_pages.dart';
 
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
@@ -133,7 +135,12 @@ class _Sidebar extends StatelessWidget {
 
   const _Sidebar({required this.route, required this.onNavigate});
 
-  static const _navItems = [
+  /// The compiled fallback: the service groups with hand-written page
+  /// trees, used when the platform's enrolled-services listing is
+  /// unreachable (offline dev, a signed-out session). The listing, when
+  /// it lands, is the truth: a composed vertical's pages render from its
+  /// registration with zero app code (ABC-6).
+  static List<_NavItem> _fallbackNavItems() => [
     _NavItem('Overview', Icons.dashboard, '/'),
     _NavItem('Ledger', Icons.account_balance, '/ledger', children: [
       _NavItem('Accounts', Icons.account_balance_wallet, '/ledger/accounts'),
@@ -221,8 +228,77 @@ class _Sidebar extends StatelessWidget {
     _NavItem('Settings', Icons.settings, '/settings'),
   ];
 
+  /// The service order used when the registry drives the sidebar: the
+  /// composed verticals, then the platform extras. The registry's own
+  /// entries carry their pages; ordering here keeps a stable console.
+  static const _registryOrder = [
+    'bank8-ledger',
+    'bank8-payments',
+    'openfin8-ca',
+    'bank8-reporting',
+    'bank8-risk',
+    'bank8-compliance',
+    'bank8-accounting',
+    'bank8-lending',
+    'bank8-branch',
+    'ai',
+  ];
+
+  /// Build the nav items from the registry when loaded. Composed
+  /// verticals the order does not name append after it - a new vertical
+  /// appears at the end without an app change.
+  static List<_NavItem> _registryNavItems(ServiceRegistry registry) {
+    final items = <_NavItem>[
+      _NavItem('Overview', Icons.dashboard, '/'),
+    ];
+    final seen = <String>{};
+    Iterable<RegisteredService> ordered = registry.services
+        .where((s) => _registryOrder.contains(s.subdomain))
+        .toList()
+      ..sort((a, b) => _registryOrder
+          .indexOf(a.subdomain)
+          .compareTo(_registryOrder.indexOf(b.subdomain)));
+    for (final svc in ordered) {
+      seen.add(svc.subdomain);
+      items.add(_NavItem(
+        svc.label,
+        Icons.extension,
+        '/${svc.subdomain}',
+        children: svc.pages
+            .map((p) => _NavItem(
+                  p.label,
+                  Icons.chevron_right,
+                  '/${svc.subdomain}/${p.route}',
+                ))
+            .toList(),
+      ));
+    }
+    // A composed vertical outside the known order still renders.
+    for (final svc in registry.services) {
+      if (seen.contains(svc.subdomain)) continue;
+      items.add(_NavItem(
+        svc.label,
+        Icons.extension,
+        '/${svc.subdomain}',
+        children: svc.pages
+            .map((p) => _NavItem(
+                  p.label,
+                  Icons.chevron_right,
+                  '/${svc.subdomain}/${p.route}',
+                ))
+            .toList(),
+      ));
+    }
+    items.add(_NavItem('Settings', Icons.settings, '/settings'));
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ctx = AdminContextProvider.of(context);
+    final navItems = (ctx?.registry?.loaded == true)
+        ? _registryNavItems(ctx!.registry!)
+        : _fallbackNavItems();
     return Container(
       width: 260,
       color: Theme.of(context).colorScheme.surfaceContainer,
@@ -234,7 +310,7 @@ class _Sidebar extends StatelessWidget {
             child: Text('Bank8:Admin', style: Sentin8Text.headlineMedium),
           ),
           const SizedBox(height: Sentin8Spacing.lg),
-          for (final item in _navItems) ...[
+          for (final item in navItems) ...[
             if (item.children != null)
               _ExpansionNavItem(item: item, route: route, onNavigate: onNavigate)
             else
@@ -340,21 +416,37 @@ class _PageContent extends StatelessWidget {
     // Settings route - keep the hand-written settings page.
     if (route == '/settings') return const SettingsPage();
 
-    // Bank8 service routes - render via SDUI.
-    for (final service in [
-      'ledger',
-      'payments',
-      'openfin8-ca',
-      'reporting',
-      'risk',
-      'compliance',
-      'accounting',
-      'lending',
-      'branch',
-      // Platform agent plane: the service owns its pages, this console is a
-      // rendering host (no bank8-specific knowledge baked in).
-      'ai',
-    ]) {
+    // The open-banking group has hand-written pages (a curated provider/
+    // recipients/consents surface), not SDUI - it stays a compiled
+    // exception under the registry-driven routing.
+    if (route == '/open-banking') return const OpenBankingOverviewPage();
+    if (route.startsWith('/open-banking/')) {
+      return OpenBankingSectionPage(
+          section: route.replaceFirst('/open-banking/', ''));
+    }
+
+    // Service routes render via SDUI. When the registry is loaded the
+    // service list is DATA (a composed vertical's pages render with no
+    // app code); the compiled list is the fallback for an unreachable
+    // listing (offline dev, a signed-out session).
+    final ctx = AdminContextProvider.of(context);
+    final services = (ctx?.registry?.loaded == true)
+        ? ctx!.registry!.services.map((s) => s.subdomain).toList()
+        : [
+            'ledger',
+            'payments',
+            'openfin8-ca',
+            'reporting',
+            'risk',
+            'compliance',
+            'accounting',
+            'lending',
+            'branch',
+            // Platform agent plane: the service owns its pages, this console is a
+            // rendering host (no bank8-specific knowledge baked in).
+            'ai',
+          ];
+    for (final service in services) {
       final prefix = '/$service';
       if (route == prefix) {
         return Bank8SduiPage(service: service, page: 'overview', onNavigate: onNavigate);
