@@ -68,7 +68,7 @@ class Bank8SduiPage extends StatelessWidget {
   }
 
   BffApiClient? _getBffClient(AdminServices services) {
-    // Registry-first (ABC-6): when the platform's enrolled-services
+    // Registry-first: when the platform's enrolled-services
     // listing is loaded, any registered service resolves through it - a
     // composed vertical's pages render with no app change. The service
     // here is the subdomain key (`bank8-ledger`, `ai`).

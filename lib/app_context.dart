@@ -56,7 +56,7 @@ class AdminContext extends ChangeNotifier {
   AdminServices? _services;
   AdminServices? get services => _services;
 
-  /// The data-driven service registry (ABC-6): the enrolled-services
+  /// The data-driven service registry: the enrolled-services
   /// listing from the platform, fetched after sign-in. The sidebar and
   /// the SDUI routing derive from it; the compiled lists are the
   /// fallback when the platform listing is unreachable.

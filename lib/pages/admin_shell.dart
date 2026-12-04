@@ -139,7 +139,7 @@ class _Sidebar extends StatelessWidget {
   /// trees, used when the platform's enrolled-services listing is
   /// unreachable (offline dev, a signed-out session). The listing, when
   /// it lands, is the truth: a composed vertical's pages render from its
-  /// registration with zero app code (ABC-6).
+  /// registration with zero app code.
   static List<_NavItem> _fallbackNavItems() => [
     _NavItem('Overview', Icons.dashboard, '/'),
     _NavItem('Ledger', Icons.account_balance, '/ledger', children: [
