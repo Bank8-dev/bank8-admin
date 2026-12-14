@@ -74,14 +74,24 @@ class _AdminShellState extends State<AdminShell> {
     final auth = ctx?.auth;
     final isSignedIn = auth?.state.isSignedIn ?? false;
 
+    // The surface's name is deploy-time DATA (the installed instance's
+    // name), never a compiled constant: one console build serves every
+    // tenant, and the brand reaches it through the runtime context. The
+    // generic product name is only the pre-bootstrap fallback.
+    final displayName = ctx?.runtimeContext.displayName ?? 'Bank8:Admin';
+
     if (!isSignedIn) {
-      return _SignInPage(auth: auth);
+      return _SignInPage(auth: auth, displayName: displayName);
     }
 
     return Scaffold(
       body: Row(
         children: [
-          _Sidebar(route: _route, onNavigate: _navigate),
+          _Sidebar(
+            route: _route,
+            onNavigate: _navigate,
+            displayName: displayName,
+          ),
           const VerticalDivider(width: 1),
           Expanded(child: _PageContent(route: _route, onNavigate: _navigate)),
         ],
@@ -92,7 +102,8 @@ class _AdminShellState extends State<AdminShell> {
 
 class _SignInPage extends StatelessWidget {
   final dynamic auth;
-  const _SignInPage({this.auth});
+  final String displayName;
+  const _SignInPage({this.auth, this.displayName = 'Bank8:Admin'});
 
   @override
   Widget build(BuildContext context) {
@@ -103,9 +114,9 @@ class _SignInPage extends StatelessWidget {
           children: [
             const Icon(Icons.admin_panel_settings, size: 64, color: Sentin8Colors.primary),
             const SizedBox(height: 24),
-            Text('Bank8:Admin', style: Sentin8Text.headlineLarge),
+            Text(displayName, style: Sentin8Text.headlineLarge),
             const SizedBox(height: 8),
-            const Text('Bank8 administration dashboard', style: Sentin8Text.bodyMedium),
+            const Text('Staff access only', style: Sentin8Text.bodyMedium),
             const SizedBox(height: 32),
             FilledButton.icon(
               onPressed: () => auth?.signInWithAuth(),
@@ -113,7 +124,7 @@ class _SignInPage extends StatelessWidget {
               label: const Text('Staff Sign In'),
             ),
             const SizedBox(height: 16),
-            const Text('Staff access only - SSO with Sentin8:Dash', style: Sentin8Text.labelSmall),
+            const Text('Staff access only - single sign-on', style: Sentin8Text.labelSmall),
           ],
         ),
       ),
@@ -132,8 +143,13 @@ class _NavItem {
 class _Sidebar extends StatelessWidget {
   final String route;
   final void Function(String) onNavigate;
+  final String displayName;
 
-  const _Sidebar({required this.route, required this.onNavigate});
+  const _Sidebar({
+    required this.route,
+    required this.onNavigate,
+    this.displayName = 'Bank8:Admin',
+  });
 
   /// The compiled fallback: the service groups with hand-written page
   /// trees, used when the platform's enrolled-services listing is
@@ -307,7 +323,7 @@ class _Sidebar extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Sentin8Spacing.lg),
-            child: Text('Bank8:Admin', style: Sentin8Text.headlineMedium),
+            child: Text(displayName, style: Sentin8Text.headlineMedium),
           ),
           const SizedBox(height: Sentin8Spacing.lg),
           for (final item in navItems) ...[
