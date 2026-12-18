@@ -174,6 +174,7 @@ class _Sidebar extends StatelessWidget {
       _NavItem('Instructions', Icons.assignment, '/payments/instructions'),
       _NavItem('Rules', Icons.rule, '/payments/rules'),
       _NavItem('Cards', Icons.credit_card, '/payments/cards'),
+      _NavItem('Card book', Icons.menu_book, '/payments/card-book'),
       _NavItem('Files', Icons.folder, '/payments/files'),
       _NavItem('Integrations', Icons.integration_instructions, '/payments/integrations'),
       _NavItem('Decisions', Icons.gavel, '/payments/decisions'),
