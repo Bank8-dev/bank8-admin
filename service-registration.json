@@ -97,7 +97,13 @@
             "bank8:branch:cash:read",
             "bank8:branch:vault:read",
             "bank8:branch:vault:write",
-            "bank8:branch:admin"
+            "bank8:branch:admin",
+            "bank8:compliance:alerts:read",
+            "bank8:compliance:alerts:write",
+            "bank8:compliance:cases:read",
+            "bank8:compliance:cases:write",
+            "bank8:compliance:onboarding:read",
+            "bank8:compliance:onboarding:write"
           ],
           "consent_required": false
         }
