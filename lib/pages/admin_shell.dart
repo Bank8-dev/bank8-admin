@@ -13,6 +13,7 @@ import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 import '../theme.dart';
 import '../app_context.dart';
+import '../auth_provider.dart';
 import '../services.dart';
 import '../sdui/sdui_page.dart';
 import 'overview_page.dart';
@@ -28,6 +29,11 @@ class AdminShell extends StatefulWidget {
 
 class _AdminShellState extends State<AdminShell> {
   String _route = '/';
+  bool _railCollapsed = false;
+
+  /// Persisted rail state (localStorage) - the sidebar starts collapsed when
+  /// the operator left it that way.
+  static const _railKey = 'bank8-admin.rail.collapsed';
 
   @override
   void initState() {
@@ -36,6 +42,9 @@ class _AdminShellState extends State<AdminShell> {
     final hash = web.window.location.hash;
     final route = hash.replaceFirst('#', '');
     _route = route.isEmpty ? '/' : route;
+    try {
+      _railCollapsed = web.window.localStorage.getItem(_railKey) == 'true';
+    } catch (_) {}
 
     // Listen for hash changes (e.g. when tests or external code
     // set window.location.hash). Without this, hash navigation
@@ -67,6 +76,13 @@ class _AdminShellState extends State<AdminShell> {
     });
   }
 
+  void _toggleRail() {
+    setState(() => _railCollapsed = !_railCollapsed);
+    try {
+      web.window.localStorage.setItem(_railKey, _railCollapsed.toString());
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     debugPrint('[AdminShell] build: route=$_route');
@@ -78,19 +94,34 @@ class _AdminShellState extends State<AdminShell> {
     // name), never a compiled constant: one console build serves every
     // tenant, and the brand reaches it through the runtime context. The
     // generic product name is only the pre-bootstrap fallback.
-    final displayName = ctx?.runtimeContext.displayName ?? 'Bank8:Admin';
+    final rc = ctx?.runtimeContext;
+    final displayName = rc?.displayName ?? 'Bank8:Admin';
+    // The sidebar brand: the tenant's logo beside the APP's own name. The
+    // tenant is represented by the logo alone, never by its name.
+    final appName =
+        (rc?.appName.isNotEmpty ?? false) ? rc!.appName : 'Bank8:Admin';
+    final logoUrl = rc?.brandLogoUrl ?? '';
 
     if (!isSignedIn) {
-      return _SignInPage(auth: auth, displayName: displayName);
+      return _SignInPage(
+          auth: auth, displayName: displayName, logoUrl: logoUrl);
     }
 
     return Scaffold(
       body: Row(
         children: [
-          _Sidebar(
-            route: _route,
-            onNavigate: _navigate,
-            displayName: displayName,
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            width: _railCollapsed ? 72 : 260,
+            child: _Sidebar(
+              route: _route,
+              onNavigate: _navigate,
+              appName: appName,
+              logoUrl: logoUrl,
+              auth: auth,
+              collapsed: _railCollapsed,
+              onToggleRail: _toggleRail,
+            ),
           ),
           const VerticalDivider(width: 1),
           Expanded(child: _PageContent(route: _route, onNavigate: _navigate)),
@@ -103,7 +134,9 @@ class _AdminShellState extends State<AdminShell> {
 class _SignInPage extends StatelessWidget {
   final dynamic auth;
   final String displayName;
-  const _SignInPage({this.auth, this.displayName = 'Bank8:Admin'});
+  final String logoUrl;
+  const _SignInPage(
+      {this.auth, this.displayName = 'Bank8:Admin', this.logoUrl = ''});
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +145,16 @@ class _SignInPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.admin_panel_settings, size: 64, color: Theme.of(context).colorScheme.primary),
+            if (logoUrl.isNotEmpty)
+              networkLogo(
+                logoUrl,
+                size: 96,
+                fallbackWidget: Icon(Icons.admin_panel_settings,
+                    size: 96, color: Theme.of(context).colorScheme.primary),
+              )
+            else
+              Icon(Icons.admin_panel_settings,
+                  size: 64, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 24),
             Text(displayName, style: Sentin8Text.headlineLarge),
             const SizedBox(height: 8),
@@ -143,12 +185,20 @@ class _NavItem {
 class _Sidebar extends StatelessWidget {
   final String route;
   final void Function(String) onNavigate;
-  final String displayName;
+  final String appName;
+  final String logoUrl;
+  final BffAuthProvider? auth;
+  final bool collapsed;
+  final VoidCallback onToggleRail;
 
   const _Sidebar({
     required this.route,
     required this.onNavigate,
-    this.displayName = 'Bank8:Admin',
+    this.appName = 'Bank8:Admin',
+    this.logoUrl = '',
+    this.auth,
+    this.collapsed = false,
+    required this.onToggleRail,
   });
 
   /// The compiled fallback: the service groups with hand-written page
@@ -316,23 +366,81 @@ class _Sidebar extends StatelessWidget {
     final navItems = (ctx?.registry?.loaded == true)
         ? _registryNavItems(ctx!.registry!)
         : _fallbackNavItems();
-    return Container(
-      width: 260,
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: Sentin8Spacing.lg),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Sentin8Spacing.lg),
-            child: Text(displayName, style: Sentin8Text.headlineMedium),
-          ),
-          const SizedBox(height: Sentin8Spacing.lg),
-          for (final item in navItems) ...[
-            if (item.children != null)
-              _ExpansionNavItem(item: item, route: route, onNavigate: onNavigate)
-            else
-              _SimpleNavItem(item: item, route: route, onNavigate: onNavigate),
+    final rail = Theme.of(context).colorScheme.surfaceContainer;
+    if (collapsed) {
+      return Material(
+        color: rail,
+        child: Column(
+          children: [
+            SidebarBrand(
+              logoUrl: logoUrl,
+              appName: appName,
+              fallbackIcon: Icons.admin_panel_settings,
+              collapsed: true,
+              onToggle: onToggleRail,
+            ),
+            const Divider(),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: Sentin8Spacing.sm),
+                children: [
+                  for (final item in navItems)
+                    if (item.children != null)
+                      _SimpleNavItem(
+                        item: item,
+                        route: route,
+                        onNavigate: onNavigate,
+                        collapsed: true,
+                        sectionActive: route.startsWith(item.route),
+                      )
+                    else
+                      _SimpleNavItem(
+                        item: item,
+                        route: route,
+                        onNavigate: onNavigate,
+                        collapsed: true,
+                      ),
+                ],
+              ),
+            ),
+            if (auth != null) ...[
+              const Divider(),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Sentin8Spacing.xs),
+                child: UserMenu(auth: auth!, collapsed: true),
+              ),
+            ],
           ],
+        ),
+      );
+    }
+
+    return Material(
+      color: rail,
+      child: Column(
+        children: [
+          SidebarBrand(
+            logoUrl: logoUrl,
+            appName: appName,
+            fallbackIcon: Icons.admin_panel_settings,
+            onToggle: onToggleRail,
+          ),
+          const Divider(),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: Sentin8Spacing.lg),
+              children: [
+                for (final item in navItems) ...[
+                  if (item.children != null)
+                    _ExpansionNavItem(item: item, route: route, onNavigate: onNavigate)
+                  else
+                    _SimpleNavItem(item: item, route: route, onNavigate: onNavigate),
+                ],
+              ],
+            ),
+          ),
+          const Divider(),
+          if (auth != null) UserMenu(auth: auth!),
         ],
       ),
     );
@@ -343,16 +451,45 @@ class _SimpleNavItem extends StatelessWidget {
   final _NavItem item;
   final String route;
   final void Function(String) onNavigate;
-  const _SimpleNavItem({required this.item, required this.route, required this.onNavigate});
+  final bool collapsed;
+  final bool sectionActive;
+  const _SimpleNavItem({
+    required this.item,
+    required this.route,
+    required this.onNavigate,
+    this.collapsed = false,
+    this.sectionActive = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final selected = route == item.route;
-    return ListTile(
-      leading: Icon(item.icon, size: 20, color: selected ? Theme.of(context).colorScheme.primary : null),
-      title: Text(item.label, style: TextStyle(fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
+    final selected = route == item.route || sectionActive;
+    if (collapsed) {
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: item.label,
+        child: Center(
+          child: IconButton(
+            icon: Icon(item.icon,
+                size: 22,
+                color: selected ? Theme.of(context).colorScheme.primary : null),
+            tooltip: item.label,
+            onPressed: () => onNavigate(item.route),
+          ),
+        ),
+      );
+    }
+    return Semantics(
+      button: true,
       selected: selected,
-      onTap: () => onNavigate(item.route),
+      label: item.label,
+      child: ListTile(
+        leading: Icon(item.icon, size: 20, color: selected ? Theme.of(context).colorScheme.primary : null),
+        title: Text(item.label, style: TextStyle(fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
+        selected: selected,
+        onTap: () => onNavigate(item.route),
+      ),
     );
   }
 }

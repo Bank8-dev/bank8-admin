@@ -42,6 +42,8 @@ graph TD
         CTX --> AUTH[AuthProvider - staff session]
         REG --> |GET /proxy/sys/v1/verticals/services| SYS[Sentin8:Sys registry]
         SHELL[admin_shell - hash router + expandable sidebar] --> |sidebar + routing from registry, compiled fallback| REG
+        SHELL --> BRAND[SidebarBrand - tenant logo + app name, collapse toggle]
+        SHELL --> MENU[UserMenu - signed-in staff + sign-out, pinned bottom]
         SHELL --> OV[OverviewPage - health cards]
         SHELL --> SET[SettingsPage - sentin8 service enablement]
         SHELL --> SECT[Ledger / Payments / Open Banking section pages]

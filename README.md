@@ -66,8 +66,11 @@ Components:
   (`POST /proxy/{service}/v1/admin/{resource}` aliases); supports `extraProps`
   parameterized pages (skipping the SDUI definition cache).
 - **Shell** (`admin_shell.dart`) - hash routing with an expandable sidebar
-  tree; dispatches overview/settings pages and routes `/ledger/…`,
-  `/payments/…`, `/fdx/…` to the SDUI/host-written section pages.
+  tree; the sidebar carries the shared brand header (tenant logo + the app's
+  own name), collapses to a 72px icon rail (persisted in localStorage), and
+  pins the signed-in staff user menu with sign-out at the bottom; dispatches
+  overview/settings pages and routes `/ledger/…`, `/payments/…`, `/fdx/…` to
+  the SDUI/host-written section pages.
 - **Hand-written section pages** - ledger/payments/fdx section pages over the
   same admin data APIs (list + form patterns).
 

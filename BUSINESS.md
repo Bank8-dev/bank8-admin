@@ -46,6 +46,7 @@
 | Payments admin | Operations control | Staff review and manage instructions, rules, cards, files, mandates, templates, calendars, and manual decisions through the payments service's own gates. |
 | FDX admin | Open-banking oversight | Staff manage the provider profile, review registered recipients, and monitor consents. |
 | Rendering | SDUI host | Admin pages defined by the services render unchanged in the console; mutations follow the POST alias data contract. |
+| Identity | Brand surface | The sidebar shows the tenant's logo beside the app's own name (never the tenant's name), collapses to an icon rail, and pins the signed-in staff user with sign-out. |
 
 ## 4. Business Events (Outbound)
 
@@ -74,6 +75,8 @@ refresh on page entry.
    audited by Sentin8:Sys.
 6. The console fails closed: without a verified instance identity and staff
    session, nothing renders.
+7. The sidebar brand is the tenant's logo plus the app name; the tenant is
+   never named in the shell.
 
 ## 6. Target-User Roles & Use Cases
 
