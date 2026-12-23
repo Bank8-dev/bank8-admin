@@ -57,7 +57,7 @@ class _OverviewPageState extends State<OverviewPage> {
           const Text('Overview', style: Sentin8Text.headlineLarge),
           const SizedBox(height: Sentin8Spacing.lg),
           if (_healthStatus == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else
             Wrap(
               spacing: Sentin8Spacing.lg,

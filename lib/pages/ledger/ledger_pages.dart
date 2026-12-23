@@ -154,14 +154,14 @@ class _LedgerProductsPageState extends State<LedgerProductsPage> {
             const SizedBox(height: 16),
           ],
           if (_products == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_products!.isEmpty)
             const Text('No products yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _products!.length, itemBuilder: (c, i) {
               final p = _products![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.inventory_2, color: Sentin8Colors.primary),
+                leading: Icon(Icons.inventory_2, color: Theme.of(context).colorScheme.primary),
                 title: Text(p['name'] as String? ?? 'Unknown'),
                 subtitle: Text('${p['product_type'] ?? ' - '} • ${p['id'] ?? ''}'),
                 trailing: Text(p['status'] as String? ?? 'active'),
@@ -209,14 +209,14 @@ class _LedgerAccountsPageState extends State<LedgerAccountsPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_accounts == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_accounts!.isEmpty)
             const Text('No accounts yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _accounts!.length, itemBuilder: (c, i) {
               final a = _accounts![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.account_balance, color: Sentin8Colors.primary),
+                leading: Icon(Icons.account_balance, color: Theme.of(context).colorScheme.primary),
                 title: Text(a['id'] as String? ?? 'Unknown'),
                 subtitle: Text('${a['account_type'] ?? ' - '} • ${a['denomination'] ?? 'CAD'}'),
                 trailing: Text(a['status'] as String? ?? 'active'),
@@ -264,14 +264,14 @@ class _LedgerPostingsPageState extends State<LedgerPostingsPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_postings == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_postings!.isEmpty)
             const Text('No postings yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _postings!.length, itemBuilder: (c, i) {
               final p = _postings![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.receipt_long, color: Sentin8Colors.primary),
+                leading: Icon(Icons.receipt_long, color: Theme.of(context).colorScheme.primary),
                 title: Text(p['id'] as String? ?? 'Unknown'),
                 subtitle: Text('${p['description'] ?? ' - '} • ${p['amount'] ?? ''}'),
                 trailing: Text(p['phase'] as String? ?? ''),
@@ -319,14 +319,14 @@ class _LedgerSchedulesPageState extends State<LedgerSchedulesPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_schedules == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_schedules!.isEmpty)
             const Text('No schedules yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _schedules!.length, itemBuilder: (c, i) {
               final s = _schedules![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.schedule, color: Sentin8Colors.primary),
+                leading: Icon(Icons.schedule, color: Theme.of(context).colorScheme.primary),
                 title: Text(s['name'] as String? ?? 'Unknown'),
                 subtitle: Text(s['cron'] as String? ?? ' - '),
               ));
@@ -373,7 +373,7 @@ class _LedgerDlqPageState extends State<LedgerDlqPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_entries == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_entries!.isEmpty)
             const Text('No dead-letter entries.', style: Sentin8Text.bodyMedium)
           else
@@ -428,14 +428,14 @@ class _LedgerBalancesPageState extends State<LedgerBalancesPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_balances == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_balances!.isEmpty)
             const Text('No balances yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _balances!.length, itemBuilder: (c, i) {
               final b = _balances![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.bar_chart, color: Sentin8Colors.primary),
+                leading: Icon(Icons.bar_chart, color: Theme.of(context).colorScheme.primary),
                 title: Text('${b['account_id'] ?? ' - '}'),
                 subtitle: Text('${b['amount'] ?? ' - '} ${b['denomination'] ?? ''}'),
                 trailing: Text(b['phase'] as String? ?? ''),
@@ -483,14 +483,14 @@ class _LedgerCustomersPageState extends State<LedgerCustomersPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_customers == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_customers!.isEmpty)
             const Text('No customers yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _customers!.length, itemBuilder: (c, i) {
               final cu = _customers![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.people, color: Sentin8Colors.primary),
+                leading: Icon(Icons.people, color: Theme.of(context).colorScheme.primary),
                 title: Text(cu['display_name'] as String? ?? 'Unknown'),
                 subtitle: Text(cu['email'] as String? ?? ' - '),
                 trailing: Text(cu['id'] as String? ?? ''),
@@ -538,14 +538,14 @@ class _LedgerAuditPageState extends State<LedgerAuditPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_events == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_events!.isEmpty)
             const Text('No audit events.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _events!.length, itemBuilder: (c, i) {
               final e = _events![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.fact_check, color: Sentin8Colors.primary),
+                leading: Icon(Icons.fact_check, color: Theme.of(context).colorScheme.primary),
                 title: Text(e['action'] as String? ?? ' - '),
                 subtitle: Text('${e['actor_user_id'] ?? ''} • ${e['timestamp'] ?? ''}'),
               ));

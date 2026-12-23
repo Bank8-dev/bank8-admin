@@ -110,7 +110,7 @@ class _PaymentsListPageState extends State<_PaymentsListPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_items == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_items!.isEmpty)
             Text('No ${widget.title.toLowerCase()} yet.', style: Sentin8Text.bodyMedium)
           else
@@ -119,7 +119,7 @@ class _PaymentsListPageState extends State<_PaymentsListPage> {
               final id = item['id'] as String? ?? item['name'] as String? ?? 'Unknown';
               final subtitle = item.entries.take(3).where((e) => e.key != 'id').map((e) => '${e.key}: ${e.value}').join(' • ');
               return Card(child: ListTile(
-                leading: Icon(widget.icon, color: Sentin8Colors.primary),
+                leading: Icon(widget.icon, color: Theme.of(context).colorScheme.primary),
                 title: Text(id),
                 subtitle: Text(subtitle.isEmpty ? ' - ' : subtitle),
               ));

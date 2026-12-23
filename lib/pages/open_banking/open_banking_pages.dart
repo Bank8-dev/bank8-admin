@@ -95,7 +95,7 @@ class _OpenBankingProviderPageState extends State<_OpenBankingProviderPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_profile == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else
             Card(
               child: Padding(
@@ -152,14 +152,14 @@ class _OpenBankingRecipientsPageState extends State<_OpenBankingRecipientsPage> 
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_recipients == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_recipients!.isEmpty)
             const Text('No recipients yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _recipients!.length, itemBuilder: (c, i) {
               final r = _recipients![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.group, color: Sentin8Colors.primary),
+                leading: Icon(Icons.group, color: Theme.of(context).colorScheme.primary),
                 title: Text(r['name'] as String? ?? 'Unknown'),
                 subtitle: Text(r['client_id'] as String? ?? ' - '),
               ));
@@ -207,14 +207,14 @@ class _OpenBankingConsentsPageState extends State<_OpenBankingConsentsPage> {
         children: [
           if (_error != null) _ErrorBanner(error: _error!),
           if (_consents == null)
-            const Center(child: CircularProgressIndicator(color: Sentin8Colors.primary))
+            Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           else if (_consents!.isEmpty)
             const Text('No consents yet.', style: Sentin8Text.bodyMedium)
           else
             Expanded(child: ListView.builder(itemCount: _consents!.length, itemBuilder: (c, i) {
               final co = _consents![i] as Map<String, dynamic>;
               return Card(child: ListTile(
-                leading: const Icon(Icons.lock, color: Sentin8Colors.primary),
+                leading: Icon(Icons.lock, color: Theme.of(context).colorScheme.primary),
                 title: Text(co['id'] as String? ?? 'Unknown'),
                 subtitle: Text('${co['recipient_id'] ?? ' - '} • ${co['status'] ?? ''}'),
                 trailing: Text(co['scope'] as String? ?? ''),

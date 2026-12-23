@@ -112,7 +112,7 @@ class _SignInPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.admin_panel_settings, size: 64, color: Sentin8Colors.primary),
+            Icon(Icons.admin_panel_settings, size: 64, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 24),
             Text(displayName, style: Sentin8Text.headlineLarge),
             const SizedBox(height: 8),
@@ -349,7 +349,7 @@ class _SimpleNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = route == item.route;
     return ListTile(
-      leading: Icon(item.icon, size: 20, color: selected ? Sentin8Colors.primary : null),
+      leading: Icon(item.icon, size: 20, color: selected ? Theme.of(context).colorScheme.primary : null),
       title: Text(item.label, style: TextStyle(fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
       selected: selected,
       onTap: () => onNavigate(item.route),
